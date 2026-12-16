@@ -4,6 +4,8 @@
 
 **配合 [Codex Castor](https://github.com/JAY201368/codex-castor)，让 Antigravity（Gemini）与 Codex 始终对齐同一份项目记忆。** 一个负责规划与验收，一个负责编码落地——无论是多轮 Castor 派发、新开会话、单开任意一端，还是经 GitHub 换电脑继续，两个 Agent 看到的决策、踩坑和下一步永远一致；同时也支持已有项目在两端之间中途交接。
 
+> **控制方向说明：** 自动派发与控制仅支持**单向（`Antigravity / Gemini → Codex`，经由 Codex Castor）**，**不支持 Codex 自动调用或控制 Antigravity**；共享记忆同步与文件交接支持**双向（`Antigravity ↔ Codex`）**，切换客户端时由你在目标端接手。
+
 ## 💡 示例 1：通过 Castor 协作，让两个 Agent 掌握同一份进展
 
 一条数据流水线总是跑到 20 分钟就超时。你和 Gemini 排除了一次做完的大 Join（方案 A），决定按分区分批增量处理（方案 B）。Gemini 通过 Castor 派发重构任务。Codex 修复了空分区导致的崩溃，本地回归测试也通过了。

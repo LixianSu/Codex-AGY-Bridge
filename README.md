@@ -4,6 +4,8 @@
 
 **Keep Gemini (Antigravity) and Codex aligned on one shared project memory alongside [Codex Castor](https://github.com/JAY201368/codex-castor).** Gemini plans and reviews while Codex implements—and across Castor rounds, fresh chats, solo sessions, or a second computer synced via GitHub, both agents work from the exact same decisions, dead ends, and next step. Mid-project handover between the two agents is supported out of the box.
 
+> **Direction of control:** Automated dispatch is **one-way (`Antigravity / Gemini → Codex` via Codex Castor)**—Codex cannot invoke or control Antigravity. Shared memory and file-based handovers work **both ways (`Antigravity ↔ Codex`)** when you switch hosts.
+
 ## 💡 Example 1: Keep both agents on the same page through Castor
 
 A pipeline keeps hitting its 20-minute timeout. You and Gemini rule out one giant join (Approach A) and choose incremental batches by partition (Approach B). Gemini dispatches the refactor through Castor. Codex fixes an empty-partition crash and passes local regression tests.
