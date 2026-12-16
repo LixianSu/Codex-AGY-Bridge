@@ -23,6 +23,7 @@ Local regression tests passed on your main machine. The pipeline still needs a f
 - **Verify reality first, never commit silently:** Every session cross-checks `git status`, the active branch, and actual code before trusting notes. Agents never commit or push to GitHub without your explicit authorization.
 - **Modular, file-first design:** Plain Markdown `AI-Memory/` works on its own; `Codex Castor`, `AOCI-CODE`, and `GitHub` layer on delegation, semantic code indexing, and cross-machine sync without lock-in.
 - **Read-only dependency preflight & prompt-confirmed install:** The first setup or readiness prompt shows what each dependency does and what is ready, missing, or needs setup—with official links and brief steps for gaps. You can pick missing items to install directly with a single confirmation prompt, or start right away with plain Markdown memory.
+- **Built-in Markdown and Mermaid standards:** Keep headings in order, use tables for comparisons, label entries with dates, status and evidence, and use GitHub-compatible Mermaid syntax for structural diagrams.
 
 ## 🧠 How it works & what lives in your repo
 
@@ -184,4 +185,4 @@ function main(config, profileName) {
 
 ## Contributing & license
 
-Keep the four modular references byte-for-byte identical between `agy-project-memory/references/` and `codex-project-memory/references/` (`core-memory.md`, `setup-preflight.md`, `aoci-integration.md`, `migration.md`). [AGY references](agy-project-memory/references/core-memory.md) · [Codex references](codex-project-memory/references/core-memory.md) · [MIT License](LICENSE)
+Keep the five modular references byte-for-byte identical between `agy-project-memory/references/` and `codex-project-memory/references/` (`core-memory.md`, `setup-preflight.md`, `aoci-integration.md`, `migration.md`, `markdown-standards.md`). [AGY references](agy-project-memory/references/core-memory.md) · [Codex references](codex-project-memory/references/core-memory.md) · [MIT License](LICENSE)

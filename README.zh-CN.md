@@ -23,6 +23,7 @@
 - **先核验现状再动手，不擅自提交：** 每次接续都会先对照 `git status`、当前分支和真实代码，不盲信旧笔记；向 GitHub 提交或推送前必须获得你的明确授权。
 - **文件优先，按需组合：** 纯 Markdown 的 `AI-Memory/` 单独就能跑通；`Codex Castor`、`AOCI-CODE` 和 `GitHub` 按需叠加自动派发、代码语义索引与跨机同步，没有强绑定。
 - **依赖只读预检与一键确认安装：** 首次发出初始化或就绪检查提示词时，会列出各项依赖的用途，以及哪些已就绪、缺失或仍需配置，并为缺项附上官方链接和简短步骤。你可以直接在下一条 prompt 中选定编号确认安装，也可以先用纯 Markdown 记忆开工。
+- **内置 Markdown 与 Mermaid 规范：** 标题逐级组织，对比内容优先用表格，每条实质记录标注日期、状态和证据，结构图采用 GitHub 支持的 Mermaid 语法。
 
 ## 🧠 协同架构与仓库里的文件分工
 
@@ -184,4 +185,4 @@ function main(config, profileName) {
 
 ## 维护说明与开源协议
 
-编辑随附的 4 份模块化参考文档（`core-memory.md`、`setup-preflight.md`、`aoci-integration.md`、`migration.md`）时，请保持 `agy-project-memory/references/` 与 `codex-project-memory/references/` 逐字节一致。[AGY 参考文档](agy-project-memory/references/core-memory.md) · [Codex 参考文档](codex-project-memory/references/core-memory.md) · [MIT 协议](LICENSE)
+编辑随附的 5 份模块化参考文档（`core-memory.md`、`setup-preflight.md`、`aoci-integration.md`、`migration.md`、`markdown-standards.md`）时，请保持 `agy-project-memory/references/` 与 `codex-project-memory/references/` 逐字节一致。[AGY 参考文档](agy-project-memory/references/core-memory.md) · [Codex 参考文档](codex-project-memory/references/core-memory.md) · [MIT 协议](LICENSE)

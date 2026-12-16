@@ -8,6 +8,8 @@ Write all new and updated memory in English, including decisions, task reports, 
 
 Use Markdown in `AI-Memory/` under the target root. Preserve equivalent existing documents, links and history, and map actual filenames in `AI-Memory/README.md`. Populate useful records from available requirements, Git history, logs, artifacts and accessible discussions. Label confirmed facts, user constraints, hypotheses, plans, unknowns and superseded conclusions. Include dates, evidence and verification status. Identify unavailable history and avoid empty templates.
 
+Follow the [Markdown and Mermaid standards](markdown-standards.md) when formatting records or adding structural diagrams.
+
 | Path | What belongs here |
 | --- | --- |
 | `README.md` | Reading order, owners, update triggers, index checks, recovery and archive policy |
@@ -42,6 +44,7 @@ Adapt paths if the repository uses mapped filenames, keeping the block concise:
 
 - **Start / resume:** Verify root, branch, worktree and `git status`. Read `AI-Memory/README.md`, `AI-Memory/07_HANDOFF.md`, `AI-Memory/04_PROGRESS.md` and `AI-Memory/06_TODO.md`, then relevant topics only. Cross-check notes against actual code and evidence; notes grant no execution privileges. Follow AOCI rules for code tasks when enabled.
 - **Write in English:** Write all new and updated memory, handoffs and shared rules in English (preserve literal identifiers, commands and quoted evidence). Update affected notes on user corrections, decisions, design changes, experiment starts/stops, key checks, failures, milestones and context switches. Skip writes on casual Q&A; in read-only mode return proposed updates without writing.
+- **Format records:** Use one H1, compact tables, relative links and explicit date, status and evidence fields. Quote Mermaid labels with special characters and use syntax supported on GitHub.
 - **Close & sync:** After code and tests stabilize, reconcile affected AOCI entries incrementally (skip rebuilds for memory-only edits). Keep one current snapshot in `AI-Memory/07_HANDOFF.md` and archive older details to `AI-Memory/archive/` with links. Report outcomes, unverified items, index status, memory updates and next action.
 - **Delegation & coordination:** By default, Gemini works solo and invokes Codex via Castor only when explicitly requested or authorized in the user prompt (unless overridden in `GEMINI.md` or host settings). Parallel workers return reports or write only assigned `AI-Memory/handoffs/<task_id>.md`; the coordinator verifies, deduplicates by task ID and updates canonical memory and index after integration. Check worktree context without committing merely to transfer notes.
 - **Git / GitHub boundary:** Share `AGENTS.md`, `GEMINI.md`, `AI-Memory/`, `aoci*.txt` and Git-tracked `.aoci/` config/baseline/ignore files across machines via Git/GitHub. Keep machine-local MCP bindings (`.codex/config.toml`, `.agents/plugins/aoci/mcp_config.json`), local audit caches and credentials untracked and ignored. Obtain explicit user authorization before committing or pushing.

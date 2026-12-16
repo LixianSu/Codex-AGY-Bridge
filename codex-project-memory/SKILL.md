@@ -11,6 +11,7 @@ Load only the references needed for the current operation:
 - Read [references/setup-preflight.md](references/setup-preflight.md) for full setup, read-only audit or dependency readiness checks (includes the read-only checklist and prompt-confirmed direct install flow).
 - Read [references/aoci-integration.md](references/aoci-integration.md) only when installing, connecting, verifying or repairing AOCI-CODE.
 - Read [references/migration.md](references/migration.md) only for mid-project handover or two-way migration (Codex ↔ Antigravity).
+- Read [references/markdown-standards.md](references/markdown-standards.md) when authoring or updating AI-Memory/ records, handoffs, or Markdown documentation with Mermaid diagrams.
 
 Write all new and updated memory in English even when chatting in another language. Preserve source instructions and uncommitted work, and verify destinations independently. When sending a project to AGY, extract portable decisions from `AGENTS.md` and project evidence; when receiving from AGY, read the shared record and verify `GEMINI.md` constraints against the checkout while preserving unresolved Castor reviews. Migration never implies control of Gemini from Codex.
 
