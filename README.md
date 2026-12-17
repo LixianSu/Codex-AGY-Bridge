@@ -139,11 +139,13 @@ Run step 1 in the source host and step 2 in a fresh session of the destination h
 
 If only the destination host is available, ask it to reconstruct the handoff from accessible project files and flag missing context. Private chat logs, credentials, and host permissions never transfer; non-English working notes are backed up before translation.
 
-## 🌐 Optional Clash Verge routing for Codex
+## 🌐 Optional Clash Verge routing for Codex and Antigravity
 
-Use this example when Codex needs a proxy and Google / Antigravity can connect directly. In Clash Verge, back up the existing global extension script, open **Global Extension Script**, paste the script below, save and reload the profile. Select **Rule** mode and make sure the relevant traffic reaches Clash Verge.
+Choose **Option 1** to proxy Codex and keep Google, Antigravity, and everything else direct. Choose **Option 2** to proxy the Codex and Antigravity (Google/Gemini) domains listed below and keep everything else direct. In Clash Verge, back up your existing **Global Extension Script**, paste your chosen script into that editor, save, and reload the profile. Select **Rule** mode and make sure the relevant traffic reaches Clash Verge.
 
-> **This replaces the entire rules list** for each profile using the script, including existing block and routing rules. Only the four listed domain families use the selected group. All unmatched requests go direct, including ordinary Google / Antigravity requests. Routing follows the destination domain regardless of which app made the request.
+> **Both scripts replace the entire `rules` list** for each profile using the script, including existing block and routing rules. With the optional rules commented out, only the listed domain families use the selected proxy group(s). All unmatched traffic goes `DIRECT`. Domain rules apply regardless of which app made the request.
+
+### Option 1: Route Codex only
 
 ```javascript
 // Use the exact proxy group name shown in your profile.
@@ -169,9 +171,51 @@ function main(config, profileName) {
 }
 ```
 
-- **Proxy group** — Change `节点选择` to the exact group name and select a working proxy in it. If the name is missing, the script uses the first group. With no groups it falls back to `DIRECT`, including for OpenAI. Recheck after switching profiles.
-- **Process matching** — For process-wide routing on Windows, enable TUN, confirm process detection works, then uncomment the `PROCESS-NAME` rule. This also routes requests from `codex.exe` to other domains through the group.
-- **Check** — In Connections, compare a fresh request to `chatgpt.com` with one to `google.com`. Check the matched rule and actual outbound node. If either client fails, inspect its actual destinations. Additional login or service domains may need separate rules before `MATCH`.
+### Option 2: Route both Antigravity and Codex only
+
+```javascript
+function main(config, profileName) {
+  const groups = config["proxy-groups"] || [];
+
+  function resolveGroup(name) {
+    return groups.some((group) => group.name === name) ? name : (groups[0]?.name || "DIRECT");
+  }
+
+  // Use the same group for both, or set separate names for different regions or nodes.
+  const codexGroup = resolveGroup("节点选择");
+  const agyGroup = resolveGroup("节点选择");
+
+  config["rules"] = [
+    // Codex / OpenAI
+    `DOMAIN-SUFFIX,openai.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,chatgpt.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,oaistatic.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,oaiusercontent.com,${codexGroup}`,
+
+    // Antigravity / Google / Gemini
+    `DOMAIN-SUFFIX,antigravity.google,${agyGroup}`,
+    `DOMAIN-SUFFIX,googleapis.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gstatic.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,googleusercontent.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,google.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gvt1.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gvt2.com,${agyGroup}`,
+
+    // Optional GitHub rule.
+    // `DOMAIN-SUFFIX,github.com,${codexGroup}`,
+    // Optional Windows process rules for TUN mode. Verify exact names in Clash Verge Connections.
+    // `PROCESS-NAME,codex.exe,${codexGroup}`,
+    // `PROCESS-NAME,Antigravity.exe,${agyGroup}`,
+    "MATCH,DIRECT",
+  ];
+
+  return config;
+}
+```
+
+- **Proxy group** — In Option 1, set `targetGroup` to the exact group name in your profile. In Option 2, pass the same group name to both `resolveGroup` calls to share a group, or set `codexGroup` and `agyGroup` to use different groups for different regions or nodes. Both default to `节点选择`. Each missing group name falls back to the first group, or to `DIRECT` if the profile has no groups. Select a working proxy in each group and recheck after switching profiles.
+- **Process matching** — On Windows, enable TUN and verify the exact executable names in Clash Verge Connections before uncommenting the relevant `PROCESS-NAME` rules. Option 1 includes a rule for `codex.exe`. Option 2 also includes one for `Antigravity.exe`. These rules can proxy requests from those processes to other domains when no earlier domain rule matches.
+- **Check** — In Connections, start fresh requests and check the matched rule and actual outbound node. With Option 1, `chatgpt.com` should use the proxy and `google.com` should go direct. With Option 2, `chatgpt.com` and `antigravity.google` or `googleapis.com` should use their configured proxies, and an unrelated site such as `example.com` should go direct. Option 2 also proxies regular browser requests to `google.com` and `googleapis.com` because domain rules apply to every app.
 
 ### Restore the previous routing policy
 

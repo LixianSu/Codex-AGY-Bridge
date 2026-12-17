@@ -141,9 +141,11 @@ flowchart TD
 
 ## 🌐 可选配置 · Clash Verge 梯子分流
 
-如果 Codex 需要代理，而 Google / Antigravity 可以直连，可使用以下配置。在 Clash Verge 中备份现有的**全局扩展脚本**，将下方脚本粘贴到该编辑器，保存并重新加载配置。选择**规则模式（Rule）**，确保需要分流的流量已由 Clash Verge 接管。
+选择**方案 1**，仅代理 Codex，Google、Antigravity 和其他流量均直连。选择**方案 2**，代理下方列出的 Codex 和 Antigravity（Google/Gemini）相关域名，其余流量均直连。在 Clash Verge 中备份现有的**全局扩展脚本**，将所选脚本粘贴到该编辑器，保存并重新加载配置。选择**规则模式（Rule）**，确保需要分流的流量已由 Clash Verge 接管。
 
-> **脚本会覆盖所有应用该脚本的配置中的整份规则列表**，包括原有的拦截和分流规则。只有下列四个域名及其子域名使用所选策略组，其他请求全部直连，包括通常的 Google / Antigravity 请求。默认按目标域名分流，与发起请求的应用无关。
+> **两个脚本都会替换使用该脚本的配置中的整个 `rules` 列表**，包括原有的拦截和分流规则。保留可选规则的注释时，仅列出的域名及其子域名使用所选策略组。所有未匹配的流量均走 `DIRECT`。域名规则与发起请求的应用无关。
+
+### 方案 1：仅代理 Codex（其余直连）
 
 ```javascript
 // 与当前订阅中显示的策略组名称保持一致。
@@ -169,9 +171,51 @@ function main(config, profileName) {
 }
 ```
 
-- **策略组** — 将 `节点选择` 改成订阅中的实际组名，并在组内选好可用的代理节点。找不到同名组时使用第一个策略组。没有策略组时，OpenAI 请求也会回退到 `DIRECT`。切换订阅后请重新检查。
-- **进程匹配** — 如需按 Windows 进程分流，可开启 TUN 模式，确认能够识别进程后取消 `PROCESS-NAME` 行的注释。启用后，`codex.exe` 访问其他域名也会走该策略组。
-- **验证** — 在「连接」中对比新发起的 `chatgpt.com` 和 `google.com` 请求，检查命中的规则和实际出口。若客户端连接失败，请查看实际请求域名，登录或服务所用的其他域名可能需要在 `MATCH` 前另加规则。
+### 方案 2：仅代理 Antigravity 与 Codex（其余直连）
+
+```javascript
+function main(config, profileName) {
+  const groups = config["proxy-groups"] || [];
+
+  function resolveGroup(name) {
+    return groups.some((group) => group.name === name) ? name : (groups[0]?.name || "DIRECT");
+  }
+
+  // 可以共用一个策略组；需要不同地区或节点时，可分别填写组名。
+  const codexGroup = resolveGroup("节点选择");
+  const agyGroup = resolveGroup("节点选择");
+
+  config["rules"] = [
+    // Codex / OpenAI
+    `DOMAIN-SUFFIX,openai.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,chatgpt.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,oaistatic.com,${codexGroup}`,
+    `DOMAIN-SUFFIX,oaiusercontent.com,${codexGroup}`,
+
+    // Antigravity / Google / Gemini
+    `DOMAIN-SUFFIX,antigravity.google,${agyGroup}`,
+    `DOMAIN-SUFFIX,googleapis.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gstatic.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,googleusercontent.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,google.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gvt1.com,${agyGroup}`,
+    `DOMAIN-SUFFIX,gvt2.com,${agyGroup}`,
+
+    // 可选的 GitHub 规则。
+    // `DOMAIN-SUFFIX,github.com,${codexGroup}`,
+    // TUN 模式下可选的 Windows 进程规则。请在 Clash Verge 的「连接」中确认准确的进程名。
+    // `PROCESS-NAME,codex.exe,${codexGroup}`,
+    // `PROCESS-NAME,Antigravity.exe,${agyGroup}`,
+    "MATCH,DIRECT",
+  ];
+
+  return config;
+}
+```
+
+- **策略组** — 方案 1 中，将 `targetGroup` 设为配置中的准确组名。方案 2 中，可为两次 `resolveGroup` 调用填写相同的组名，让两个客户端共用一个策略组，也可让 `codexGroup` 和 `agyGroup` 使用不同地区或节点的策略组。两者默认使用 `节点选择`。找不到指定组时会使用第一个策略组，配置中没有策略组时则回退到 `DIRECT`。请在各组内选用可用的代理节点，切换配置后重新检查。
+- **进程匹配** — 在 Windows 上开启 TUN 模式，并在 Clash Verge 的「连接」中确认准确的可执行文件名，再取消相应 `PROCESS-NAME` 规则的注释。方案 1 提供 `codex.exe` 规则，方案 2 还提供 `Antigravity.exe` 规则。若未命中前面的域名规则，进程规则也可代理这些进程访问其他域名的请求。
+- **验证** — 发起新请求，在「连接」中查看命中的规则和实际出口节点。方案 1 中，`chatgpt.com` 应走代理，`google.com` 应直连。方案 2 中，`chatgpt.com` 以及 `antigravity.google` 或 `googleapis.com` 应走各自配置的代理，`example.com` 等无关网站应直连。域名规则对所有应用生效，因此方案 2 也会代理浏览器对 `google.com` 和 `googleapis.com` 的普通请求。
 
 ### 恢复原来的分流策略
 
