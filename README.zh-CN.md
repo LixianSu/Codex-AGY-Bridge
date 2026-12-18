@@ -4,7 +4,7 @@
 
 **配合 [Codex Castor](https://github.com/JAY201368/codex-castor)，让 Antigravity（Gemini）与 Codex 始终对齐同一份项目记忆。** 一个负责规划与验收，一个负责编码落地——无论是多轮 Castor 派发、新开会话、单开任意一端，还是经 GitHub 换电脑继续，两个 Agent 看到的决策、踩坑和下一步永远一致；同时也支持已有项目在两端之间中途交接。
 
-> **控制方向说明：** 自动派发与控制仅支持**单向（`Antigravity / Gemini → Codex`，经由 Codex Castor）**，**不支持 Codex 自动调用或控制 Antigravity**；共享记忆同步与文件交接支持**双向（`Antigravity ↔ Codex`）**，切换客户端时由你在目标端接手。
+> **控制方向说明。** 默认的自动派发路径为**单向（`Antigravity / Gemini → Codex`，经由 Codex Castor）**。共享记忆与基于文件的交接支持**双向（`Antigravity ↔ Codex`）**。如需反向委派（`Codex → Antigravity`），可从初始化后的可选插件表中选择兼容的反向桥接插件，并使用已登录的本机 `agy` CLI。
 
 ## 💡 示例 1：通过 Castor 协作，让两个 Agent 掌握同一份进展
 
@@ -24,7 +24,7 @@
 - **共享记忆全英文，对话语言不限：** `AI-Memory/` 和共享规则区块统一使用英文沉淀，减少双端理解偏差；平时和 Agent 对话可以使用任何语言。
 - **先核验现状再动手，不擅自提交：** 每次接续都会先对照 `git status`、当前分支和真实代码，不盲信旧笔记；向 GitHub 提交或推送前必须获得你的明确授权。
 - **文件优先，按需组合：** 纯 Markdown 的 `AI-Memory/` 单独就能跑通；`Codex Castor`、`AOCI-CODE` 和 `GitHub` 按需叠加自动派发、代码语义索引与跨机同步，没有强绑定。
-- **依赖只读预检与一键确认安装：** 首次发出初始化或就绪检查提示词时，会列出各项依赖的用途，以及哪些已就绪、缺失或仍需配置，并为缺项附上官方链接和简短步骤。你可以直接在下一条 prompt 中选定编号确认安装，也可以先用纯 Markdown 记忆开工。
+- **依赖只读预检与提示确认安装。** 第一阶段核查核心依赖，并为缺项提供官方链接与简短配置步骤。当前工作流程所需的核心依赖就绪后，第二阶段会主动展示可选插件表，涵盖正向委派、反向委派与代码语义索引。你可以在一条提示词中按编号选择，也可以跳过并使用纯 Markdown 记忆。
 - **内置 Markdown 与 Mermaid 规范：** 标题逐级组织，对比内容优先用表格，每条实质记录标注日期、状态和证据，结构图采用 GitHub 支持的 Mermaid 语法。
 
 ## 🧠 协同架构与仓库里的文件分工
@@ -59,12 +59,11 @@ your-project/
 
 | 类型 | 组件 | 作用与说明 |
 | --- | --- | --- |
-| 自带 Skill | [codex-project-memory](codex-project-memory/SKILL.md) | Codex 入口，负责初始化、维护、接手与 Castor 子任务汇报。 |
-| 自带 Skill | [agy-project-memory](agy-project-memory/SKILL.md) | Gemini 入口，负责初始化、维护、接手与 Castor 派单验收。 |
-| 协同派发核心 | [Codex Castor](https://github.com/JAY201368/codex-castor) + `codex-orchestrator` | 负责 Gemini → Codex 路由、后台执行、并行工作树与验收闭环；需单独配置 Git、Python、Antigravity 和已登录的 Codex CLI。 |
-| 版本对齐与跨机同步 | **Git + GitHub**（或其他 Git 远程仓库） | 本地核对版本与差异，跨机同步可共享的记忆与索引文件；本机 MCP 绑定、本地审计缓存和凭据保持未跟踪并忽略。 |
-| 可选代码语义索引 | [AOCI-CODE](https://github.com/aoci-spec/aoci-code) | 提供代码语义索引 CLI 与 MCP；完整初始化时可按授权补装，迁移时复用现有集成。 |
-| 可选第三方 Skill | [aocicode-skill](https://github.com/cxw668/aocicode-skill) | 可选检索辅助（需确认版本兼容）；`AOCI-CODE` 本身已通过 MCP 提供 `aoci_rules` 和实时指引。 |
+| 自带 Skill | [codex-project-memory](codex-project-memory/SKILL.md) 和 [agy-project-memory](agy-project-memory/SKILL.md) | 两端均可初始化、维护和交接共享记忆。 |
+| 版本核验与跨机同步 | [Git](https://git-scm.com/downloads) + [GitHub](https://github.com)（或其他 Git 远程仓库） | 推荐使用 Git，版本核验与并行工作树需要 Git。跨机同步需要远程仓库，仅在本地使用时可选。本机绑定与凭据应留在 Git 之外。 |
+| 正向委派（AGY → Codex，二选一） | [Codex Castor](https://github.com/JAY201368/codex-castor)（推荐）或 [antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp)（轻量替代） | 使用 Codex 及正向委派均需[已登录的 Codex CLI](https://developers.openai.com/codex/)。Castor 还需要 Python 3，并与 `codex-orchestrator` 集成，支持路由、监控、并行工作树和验收。 |
+| 反向委派（Codex → AGY，可选，二选一） | [cc-gemini-plugin](https://github.com/thepushkarp/cc-gemini-plugin)（推荐）或 [codex-antigravity-bridge](https://github.com/Common-ka/codex-antigravity-bridge)（替代） | 两者均需已登录的本机 `agy` CLI。 |
+| 可选代码语义索引 | [AOCI-CODE](https://github.com/aoci-spec/aoci-code)（推荐）+ [aocicode-skill](https://github.com/cxw668/aocicode-skill)（完全可选） | AOCI-CODE 提供代码语义索引和各宿主端的 MCP。添加检索辅助 Skill 前请确认版本兼容。 |
 
 ## 📦 安装
 

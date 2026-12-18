@@ -4,10 +4,10 @@ Use this reference for **Full setup**, **Audit**, or whenever the user asks to c
 
 ## 1. Choose the operation
 
-- **Full setup.** Run the read-only dependency preflight first, offer prompt-confirmed installation for missing items, establish scope, initialize shared memory and host rules (`core-memory.md`), provision and verify AOCI if selected and authorized (`aoci-integration.md`), then verify. If prior work exists, include `migration.md`.
+- **Full setup.** Run Stage 1 core dependency preflight and resolve confirmed gaps, then present the Stage 2 optional plugins table. Establish scope, initialize shared memory and host rules (`core-memory.md`), provision and verify AOCI if selected and authorized (`aoci-integration.md`), then verify. If prior work exists, include `migration.md`.
 - **Migrate.** Follow `migration.md` and `core-memory.md`. Reuse working integrations; only provision AOCI during full setup or when requested. Keep the existing project in place.
 - **Resume or maintain.** Follow `core-memory.md` only. Never rerun provisioning just because the host changed.
-- **Audit.** Run the read-only dependency preflight and scope inspection. Skip all installs, writes, dispatches and setup commands; return findings and proposed changes.
+- **Audit.** Report both dependency stages and inspect scope in read-only mode. Skip all installs, writes, dispatches and setup commands; return findings and proposed changes.
 
 ## 2. Dependency preflight checklist (read-only first)
 
@@ -21,37 +21,52 @@ Assign one status per dependency (add a brief qualifier when sub-parts differ, s
 - **Unverified from this host**: current host access cannot prove readiness or absence.
 - **Optional (not installed)**: confirmed absent and unnecessary for the intended use.
 
+### Stage 1 — Core dependencies (check and install first)
+
 | # | Dependency | Level | What it does | Read-only check |
 | --- | --- | --- | --- | --- |
 | 1 | Bundled skills (`codex-project-memory` + `agy-project-memory`) | Core required | Gives both hosts entry points for shared memory and handover. | Check target repo `.agents/skills/` and user-level `~/.agents/skills/` (plus `~/.codex/skills/` for Codex if needed). Report discovery only where observable. |
-| 2 | Git | Recommended (required for revision checks & parallel worktrees) | Tracks branch, HEAD and diff and isolates parallel worktrees. | Run `git --version` and `git rev-parse --is-inside-work-tree`. Never run `git init` automatically. |
-| 3 | GitHub or another Git remote | Required for cross-machine sync (optional locally) | Syncs shareable `AI-Memory/`, `AGENTS.md`, `GEMINI.md` and tracked AOCI files across machines. | Run `git remote -v`. Confirms configuration only; never touch credentials or push. |
-| 4 | Authenticated Codex CLI | Required for Codex & Castor execution | Runs Codex locally and backs Castor workers. | Run `codex --version` or check the configured binary path. Check login separately via a supported read-only status check if available; never expose tokens or infer login from version. |
-| 5 | Codex Castor + `codex-orchestrator` + Python 3 | Required for AGY → Codex auto-delegation (optional for manual handoff) | Routes Gemini dispatches to Codex for background execution, worktrees and review. | In AGY, inspect `codex-orchestrator` skill, live `codex-castor` MCP tools and `python --version`. From Codex alone, mark AGY-side Castor **Unverified from this host**. Do not dispatch a trial during preflight. |
-| 6 | AOCI-CODE CLI + per-host project MCP | Optional, recommended for semantic code indexing | Incrementally indexes code architecture and dependencies so Markdown stays focused on memory. | Check resolved `aoci --version`, `.codex/config.toml`, `.agents/plugins/aoci/{plugin.json,mcp_config.json}`, live MCP (`aoci_rules` then `aoci_overview(check_only=true)` when safe in read-only mode) and existing index separately. Skip write-capable checks and mark them unverified. |
-| 7 | `aocicode-skill` | Purely optional | Third-party query helper; AOCI-CODE already provides `aoci_rules` and live MCP guidance. | Inspect skills directories. If absent, mark **Optional (not installed)** and continue. |
+| 2 | [Git](https://git-scm.com/downloads) | Recommended (required for revision checks and parallel worktrees) | Tracks branch, HEAD and diffs and isolates parallel worktrees. | Run `git --version` and `git rev-parse --is-inside-work-tree`. Never run `git init` automatically. |
+| 3 | [GitHub](https://github.com) or another Git remote | Required for cross-machine sync (optional locally) | Syncs shareable `AI-Memory/`, `AGENTS.md`, `GEMINI.md` and tracked AOCI files across machines. | Run `git remote -v` to check configuration. Redact private details and leave credentials and the remote untouched. |
+| 4 | [Authenticated Codex CLI](https://developers.openai.com/codex/) | Required for Codex and forward delegation | Runs Codex locally and supports forward delegation from Antigravity. | Run `codex --version` or check the configured binary path. Check login separately via a supported read-only status check if available. Never expose tokens or infer login from version. |
 
-### Present the checklist and install guides
+First report **# | Dependency | Level | Status | What it does**. Expand the link and give two or three brief setup sentences only for **Missing**, **Installed, needs setup** or **Unverified from this host**. For unverified items, explain what to check in the other host before suggesting an install.
 
-1. First output a compact table: **# | Dependency | Level | Status | What it does**.
-2. Expand the official link and 2–3 brief setup sentences **only** for items marked **Missing**, **Installed, needs setup** or **Unverified from this host** (for unverified items, state what to check in the other host before suggesting an install):
-   - **1. Bundled skills.** Follow this repository's README and copy both complete skill folders into `.agents/skills/` in the target repo or user-level `~/.agents/skills/` (if Codex does not discover `~/.agents/skills/`, copy `codex-project-memory` into `~/.codex/skills/`). Reopen the project in both hosts.
-   - **2. Git.** Install Git for your OS and verify with `git --version`. Open an existing checkout or authorize initializing one before relying on revision or worktree checks. [Git downloads](https://git-scm.com/downloads)
-   - **3. Git remote.** Create or choose a repository on GitHub or another Git host and link it with `git remote add origin <url>` if `origin` is unused. Use SSH or a credential helper—never embed Personal Access Tokens or passwords in remote URLs. Commit or push only with explicit user approval. [GitHub](https://github.com)
-   - **4. Codex CLI.** Install Codex CLI from OpenAI's official docs, complete interactive login and trust the project folder when prompted so Codex loads project config. [Codex](https://developers.openai.com/codex/)
-   - **5. Codex Castor.** Ensure Python 3 and an authenticated Codex CLI are ready. Follow the Castor README to install and register `codex-castor` and `codex-orchestrator`, then restart Antigravity and verify the live MCP server there. [Codex Castor](https://github.com/JAY201368/codex-castor)
-   - **6. AOCI-CODE.** Download a verified release for your OS/architecture into a stable user tools folder (verifying checksums), then follow `aoci-integration.md` to configure exclusions, run `init` and `scan`, and bind per-host project MCP. [AOCI-CODE](https://github.com/aoci-spec/aoci-code)
-   - **7. `aocicode-skill` (optional).** Only add if desired; check compatibility with your installed `aoci` version before copying into `.agents/skills/`. [aocicode-skill](https://github.com/cxw668/aocicode-skill)
+1. **Bundled skills.** Follow the README to copy both complete skill folders into the target repo's `.agents/skills/` or user-level `~/.agents/skills/`. If Codex does not discover the user-level copy, use `~/.codex/skills/` for `codex-project-memory`. Reopen the project in both hosts.
+2. **Git.** Install Git for your OS and verify with `git --version`. Open an existing checkout or get authorization before initializing one.
+3. **Git remote.** Create or choose a remote and link it with `git remote add origin <url>` if `origin` is unused. Use SSH or a credential helper. Never embed personal access tokens (PATs) or passwords in Git remote URLs. Commit or push only with explicit user approval.
+4. **Codex CLI.** Install from OpenAI's official docs and complete interactive login. Trust the project folder when prompted so Codex can load its project config.
 
-### Prompt-confirmed direct installation
+In Full setup, ask which core gaps to address in one prompt (for example, `Install 2 and 4` or `Skip and initialize Markdown memory only`). Follow the confirmation rules below and verify readiness before moving on to Stage 2.
 
-At the end of the checklist, invite the user to select what to install or proceed with using a single short reply (for example: `"Install 2, 6"`, `"Install all missing"`, or `"Skip missing and initialize Markdown memory only"`):
+### Stage 2 — Optional plugins and semantic code indexing
+
+Once the Stage 1 dependencies needed for the chosen workflow are ready, proactively present a compact post-setup table using the entries below. Present it during Audit and readiness checks as well, even if Stage 1 has gaps. Add a **Status** column and use the five statuses above so the user can see what's installed, available to add, or still unverified. Include each item's purpose, prerequisites and official project link.
+
+| ID | Plugin | What it does | Prerequisites |
+| --- | --- | --- | --- |
+| **Group A** | **Forward delegation (Antigravity / Gemini → Codex)** | Pick one to avoid MCP conflicts. | |
+| A1 | [Codex-Castor](https://github.com/JAY201368/codex-castor) (primary recommendation) | Integrates with `codex-orchestrator` for model × effort routing, the Monitor UI, parallel Git worktrees and the review loop. | Antigravity, Python 3 and an authenticated Codex CLI. Git for parallel worktrees. |
+| A2 | [antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) (lightweight alternative) | Bridges Antigravity to local Codex via MCP in the same repository (`AGENTS.md` + `AI-Memory/`). | Antigravity with MCP and an authenticated local Codex CLI. |
+| **Group B** | **Reverse delegation (Codex → Antigravity)** | Pick one to avoid MCP conflicts. | Local `agy` CLI installed and authenticated. |
+| B1 | [cc-gemini-plugin](https://github.com/thepushkarp/cc-gemini-plugin) (primary recommendation) | Lets Codex invoke local `agy` in the same repository (`GEMINI.md` + `AI-Memory/`). | Codex and the authenticated local `agy` CLI. |
+| B2 | [codex-antigravity-bridge](https://github.com/Common-ka/codex-antigravity-bridge) (alternative) | Dedicated Codex-to-`agy` CLI MCP bridge with Windows ConPTY support. | Codex with MCP and the authenticated local `agy` CLI. |
+| **Group C** | **Semantic code indexing (dual-layer memory)** | Add a code index alongside shared Markdown memory. | |
+| C1 | [AOCI-CODE](https://github.com/aoci-spec/aoci-code) (recommended optional) | Incremental semantic code index CLI and per-host project MCP. See [AOCI integration](aoci-integration.md). | Verified CLI release for the host OS and architecture, plus per-host MCP configuration for live queries. |
+| C2 | [aocicode-skill](https://github.com/cxw668/aocicode-skill) (purely optional) | Third-party AOCI query helper. AOCI-CODE already provides `aoci_rules` and live MCP guidance. | Verify compatibility with the installed AOCI-CODE version. |
+
+- **Check delegation from the host that initiates it.** In Antigravity, inspect the configured forward bridge and its live MCP tools. For A1, also check the `codex-orchestrator` skill and `python --version`. In Codex, inspect the reverse bridge and check local `agy` installation and authentication separately using supported read-only checks. Mark Group B **Unverified from this host** from Antigravity alone and Group A **Unverified from this host** from Codex alone. Do not dispatch a trial during preflight.
+- **Check indexing read-only.** For C1, check `aoci --version`, `.codex/config.toml`, `.agents/plugins/aoci/{plugin.json,mcp_config.json}`, live MCP (`aoci_rules` then `aoci_overview(check_only=true)` when safe in read-only mode) and the existing index separately. Skip write-capable checks and mark those items unverified. For C2, inspect skill directories. If confirmed absent and unnecessary, report **Optional (not installed)**.
+- **Check compatibility and permissions.** Verify third-party community bridges against the host and CLI versions and inspect their requested permissions before installation. Install at most one plugin per direction across the existing and proposed configuration. If the user selects a conflicting option, confirm how to resolve the conflict before changing either bridge.
+- **Ask once by ID.** Invite the user to choose in a single confirmation prompt, for example `Install A1, B1 and C1` or `Skip optional plugins`. During Audit or a read-only readiness check, offer the same choices for a separate setup run and keep the current operation read-only.
+
+### Prompt-confirmed installation in either stage
 
 - **Never install anything implicitly.** Only execute installations for items the user explicitly confirms in their reply.
 - **Preview before running.** Before executing any system-level installer, package manager command, global config edit or file download, preview the exact commands, target paths and whether elevated privileges or a host restart will be needed.
-- **Use official verified sources only.** Follow published checksum/signature checks where provided; never execute unverified downloads.
-- **Pause cleanly at human-only steps.** Interactive logins (`codex login`, GitHub repo creation/auth), trusting a project folder in Codex, or restarting Antigravity after MCP registration cannot be automated silently. Finish the automatable steps, pause with the exact action needed from the user, and resume once they confirm.
-- **Non-blocking fallback.** If the user skips optional or missing dependencies, proceed immediately with plain Markdown `AI-Memory/` plus `AGENTS.md` and `GEMINI.md`, and record pending items in `AI-Memory/07_HANDOFF.md`.
+- **Use official verified sources only.** Follow published checksum/signature checks where provided. Never execute unverified downloads.
+- **Pause cleanly at human-only steps.** Finish the automatable steps, then state the exact action needed for interactive login, GitHub repo creation or authentication, project trust in Codex, or an Antigravity restart after MCP registration. Resume once the user confirms.
+- **Non-blocking fallback.** During Full setup, if the user skips optional or missing dependencies, proceed immediately with plain Markdown `AI-Memory/` plus `AGENTS.md` and `GEMINI.md`. Record pending items in `AI-Memory/07_HANDOFF.md`.
 
 ## 3. Establish scope and safety boundaries
 

@@ -4,7 +4,7 @@
 
 **Keep Gemini (Antigravity) and Codex aligned on one shared project memory alongside [Codex Castor](https://github.com/JAY201368/codex-castor).** Gemini plans and reviews while Codex implements—and across Castor rounds, fresh chats, solo sessions, or a second computer synced via GitHub, both agents work from the exact same decisions, dead ends, and next step. Mid-project handover between the two agents is supported out of the box.
 
-> **Direction of control:** Automated dispatch is **one-way (`Antigravity / Gemini → Codex` via Codex Castor)**—Codex cannot invoke or control Antigravity. Shared memory and file-based handovers work **both ways (`Antigravity ↔ Codex`)** when you switch hosts.
+> **Direction of control.** The default automated dispatch path runs one way (**`Antigravity / Gemini → Codex` via Codex Castor**). Shared memory and file-based handovers work **both ways (`Antigravity ↔ Codex`)**. For reverse delegation (`Codex → Antigravity`), choose a compatible reverse bridge from the post-setup optional plugins table and use an authenticated local `agy` CLI.
 
 ## 💡 Example 1: Keep both agents on the same page through Castor
 
@@ -24,7 +24,7 @@ Local regression tests passed on your main machine. The pipeline still needs a f
 - **English shared memory, any chat language:** `AI-Memory/` and both shared rule blocks stay in English for consistent cross-agent alignment, while you can chat in any language.
 - **Verify reality first, never commit silently:** Every session cross-checks `git status`, the active branch, and actual code before trusting notes. Agents never commit or push to GitHub without your explicit authorization.
 - **Modular, file-first design:** Plain Markdown `AI-Memory/` works on its own; `Codex Castor`, `AOCI-CODE`, and `GitHub` layer on delegation, semantic code indexing, and cross-machine sync without lock-in.
-- **Read-only dependency preflight & prompt-confirmed install:** The first setup or readiness prompt shows what each dependency does and what is ready, missing, or needs setup—with official links and brief steps for gaps. You can pick missing items to install directly with a single confirmation prompt, or start right away with plain Markdown memory.
+- **Read-only dependency preflight & prompt-confirmed install.** Stage 1 checks core dependencies and gives official links and brief setup steps for gaps. Once the core dependencies for your workflow are ready, Stage 2 shows an optional plugins table for forward and reverse delegation and semantic code indexing. Select items by ID in one prompt or skip them and use plain Markdown memory.
 - **Built-in Markdown and Mermaid standards:** Keep headings in order, use tables for comparisons, label entries with dates, status and evidence, and use GitHub-compatible Mermaid syntax for structural diagrams.
 
 ## 🧠 How it works & what lives in your repo
@@ -59,12 +59,11 @@ your-project/
 
 | Type | Component | Role and notes |
 | --- | --- | --- |
-| Bundled skill | [codex-project-memory](codex-project-memory/SKILL.md) | Codex entry for setup, maintenance, takeover, and Castor worker reports. |
-| Bundled skill | [agy-project-memory](agy-project-memory/SKILL.md) | Gemini entry for setup, maintenance, takeover, and Castor coordination. |
-| Core orchestration | [Codex Castor](https://github.com/JAY201368/codex-castor) + `codex-orchestrator` | Drives Gemini → Codex routing, background execution, worktrees, and review. Requires Git, Python, Antigravity, and an authenticated Codex CLI. |
-| Versioning & cross-machine sync | **Git + GitHub** (or another Git remote) | Verifies revisions/diffs locally and syncs shareable memory & index files across machines. Keep machine-local MCP bindings, local audit caches, and credentials untracked/ignored. |
-| Optional code index | [AOCI-CODE](https://github.com/aoci-spec/aoci-code) | CLI + MCP for semantic code cognition. Full setup can install it with permission; migration reuses existing setups. |
-| Optional third-party skill | [aocicode-skill](https://github.com/cxw668/aocicode-skill) | Optional query helper (check version compatibility). `AOCI-CODE` already supplies `aoci_rules` and live guidance directly over MCP. |
+| Bundled skills | [codex-project-memory](codex-project-memory/SKILL.md) and [agy-project-memory](agy-project-memory/SKILL.md) | Both hosts can set up, maintain and hand over shared memory. |
+| Versioning & cross-machine sync | [Git](https://git-scm.com/downloads) + [GitHub](https://github.com) (or another Git remote) | Git is recommended and required for revision checks and parallel worktrees. A remote is required for cross-machine sync and optional for local use. Keep machine-local bindings and credentials out of Git. |
+| Forward delegation (AGY → Codex, pick one) | [Codex Castor](https://github.com/JAY201368/codex-castor) (recommended) or [antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) (lightweight alternative) | An [authenticated Codex CLI](https://developers.openai.com/codex/) is required for Codex use and forward delegation. Castor also requires Python 3 and integrates with `codex-orchestrator` for routing, monitoring, parallel worktrees and review. |
+| Reverse delegation (Codex → AGY, optional, pick one) | [cc-gemini-plugin](https://github.com/thepushkarp/cc-gemini-plugin) (recommended) or [codex-antigravity-bridge](https://github.com/Common-ka/codex-antigravity-bridge) (alternative) | Both require an authenticated local `agy` CLI. |
+| Optional code index | [AOCI-CODE](https://github.com/aoci-spec/aoci-code) (recommended) + [aocicode-skill](https://github.com/cxw668/aocicode-skill) (purely optional) | AOCI-CODE provides semantic indexing and per-host MCP. Check version compatibility before adding the query helper. |
 
 ## 📦 Install
 
